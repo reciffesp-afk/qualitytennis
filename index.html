@@ -1,0 +1,199 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Search, Menu, X } from "lucide-react";
+
+const hotShoes = [
+  { id: 1, name: "Nike Air Max", category: "Deportivo", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff" },
+  { id: 2, name: "Adidas Ultraboost", category: "Deportivo", image: "https://images.unsplash.com/photo-1528701800489-20be3c1f46d3" },
+  { id: 3, name: "Zapato Formal Negro", category: "Formal", image: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519" },
+  { id: 4, name: "Sandalias Verano", category: "Casual", image: "https://images.unsplash.com/photo-1593032465175-481ac7f401a0" },
+  { id: 5, name: "Botas de Cuero", category: "Formal", image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77" },
+];
+
+const shoesData = [
+  { id: 6, name: "Tenis Running", category: "Deportivo", image: "https://images.unsplash.com/photo-1519741497674-611481863552" },
+  { id: 7, name: "Zapatos Urbanos", category: "Casual", image: "https://images.unsplash.com/photo-1520256862855-398228c41684" },
+  { id: 8, name: "Tacones Rojos", category: "Formal", image: "https://images.unsplash.com/photo-1543163521-1bf539c55dd2" },
+  { id: 9, name: "Sneakers Blancos", category: "Deportivo", image: "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77" },
+  { id: 10, name: "Botines Casual", category: "Casual", image: "https://images.unsplash.com/photo-1600180758890-6b94519a8ba6" },
+];
+
+export default function ShoeCatalog() {
+  const [search, setSearch] = useState("");
+  const [isTouching, setIsTouching] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [openSection, setOpenSection] = useState(null);
+
+  const filteredShoes = shoesData.filter((shoe) =>
+    shoe.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+
+      {/* MENU LATERAL */}
+      <div className={`fixed inset-0 z-50 ${menuOpen ? "block" : "hidden"}`}>
+        <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
+        <div className={`absolute top-0 left-0 h-full w-64 bg-white shadow-xl transform transition-transform duration-300 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+          <div className="p-4 flex justify-between items-center border-b">
+            <h2 className="font-bold">Menú</h2>
+            <button onClick={() => setMenuOpen(false)}><X /></button>
+          </div>
+          <nav className="flex flex-col p-4 gap-4">
+            <a href="#">Inicio</a>
+
+            {/* HOMBRE */}
+            <div>
+              <button
+                onClick={() => setOpenSection(openSection === "hombre" ? null : "hombre")}
+                className="w-full text-left font-medium"
+              >
+                Hombre
+              </button>
+              {openSection === "hombre" && (
+                <div className="ml-4 mt-2 flex flex-col gap-2 text-sm text-gray-600">
+                  <a href="#">En general</a>
+                  <a href="#">Tenis</a>
+                  <a href="#">Botas</a>
+                  <a href="#">Casual</a>
+                </div>
+              )}
+            </div>
+
+            {/* MUJER */}
+            <div>
+              <button
+                onClick={() => setOpenSection(openSection === "mujer" ? null : "mujer")}
+                className="w-full text-left font-medium"
+              >
+                Mujer
+              </button>
+              {openSection === "mujer" && (
+                <div className="ml-4 mt-2 flex flex-col gap-2 text-sm text-gray-600">
+                  <a href="#">En general</a>
+                  <a href="#">Tacones</a>
+                  <a href="#">Sandalias</a>
+                  <a href="#">Deportivo</a>
+                </div>
+              )}
+            </div>
+
+            <a href="#">Ofertas</a>
+          </nav>
+        </div>
+      </div>
+
+      {/* BUSCADOR LATERAL */}
+      <div className={`fixed inset-0 z-50 ${searchOpen ? "block" : "hidden"}`}>
+        <div className="absolute inset-0 bg-black/40" onClick={() => setSearchOpen(false)} />
+        <div className={`absolute top-0 right-0 h-full w-80 bg-white shadow-xl transform transition-transform duration-300 ${searchOpen ? "translate-x-0" : "translate-x-full"}`}>
+          <div className="p-4 flex justify-between items-center border-b">
+            <h2 className="font-bold">Buscar</h2>
+            <button onClick={() => setSearchOpen(false)}><X /></button>
+          </div>
+
+          <div className="p-4">
+            <input
+              autoFocus
+              placeholder="Buscar zapatos..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full border rounded-lg p-2 mb-4"
+            />
+
+            <div className="flex flex-col gap-3">
+              {filteredShoes.map((shoe) => (
+                <div key={shoe.id} className="flex items-center gap-3">
+                  <img src={shoe.image} className="w-12 h-12 object-cover rounded" />
+                  <div>
+                    <p className="font-medium">{shoe.name}</p>
+                    <p className="text-sm text-gray-500">{shoe.category}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* HEADER */}
+      <header className="bg-white shadow-md sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto flex items-center justify-between p-4">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setMenuOpen(true)}><Menu size={22} /></button>
+            <h1 className="text-xl font-bold">👟 ShoeStore</h1>
+          </div>
+
+          <button
+            onClick={() => setSearchOpen(true)}
+            className="flex items-center gap-2 border rounded-xl px-3 py-1"
+          >
+            <Search size={18} />
+            <span className="text-sm">Buscar</span>
+          </button>
+        </div>
+      </header>
+
+      <div className="p-6 max-w-6xl mx-auto">
+
+        {/* TITULO HOT */}
+        <h2 className="text-2xl font-bold mb-4 text-red-500">🔥 Hot</h2>
+
+        {/* SLIDER */}
+        <div
+          className="mb-10 relative overflow-hidden"
+          onTouchStart={() => setIsTouching(true)}
+          onTouchEnd={() => setIsTouching(false)}
+          onMouseEnter={() => setIsHovering(true)}
+          onMouseLeave={() => setIsHovering(false)}
+        >
+          <div
+            className="flex gap-4 animate-scroll"
+            style={{ animationPlayState: (isTouching || isHovering) ? "paused" : "running" }}
+          >
+            {hotShoes.concat(hotShoes).map((shoe, index) => (
+              <div key={index} className="min-w-[33.333%] rounded-2xl shadow-lg overflow-hidden">
+                <img src={shoe.image} alt={shoe.name} className="w-full h-48 object-cover" />
+                <div className="p-3 bg-white">
+                  <h2 className="text-lg font-bold">{shoe.name}</h2>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* INDICADORES */}
+        <div className="flex justify-center gap-3 mb-6">
+          {hotShoes.map((_, i) => (
+            <div key={i} className="relative h-3 w-3 rounded-full bg-gray-300 overflow-hidden">
+              <div className="absolute inset-0 rounded-full border-2 border-black animate-pulse-ring" style={{ animationDelay: `${i * 0.5}s` }} />
+            </div>
+          ))}
+        </div>
+
+        <style jsx>{`
+          .animate-scroll { animation: scroll 9s linear infinite; }
+          @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+          .animate-pulse-ring { animation: pulseRing 2s infinite; }
+          @keyframes pulseRing { 0% { transform: scale(0.5); opacity: 0.8; } 100% { transform: scale(2); opacity: 0; } }
+        `}</style>
+
+        <h1 className="text-3xl font-bold mb-4">Catálogo de Zapatos</h1>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {filteredShoes.map((shoe) => (
+            <Card key={shoe.id} className="rounded-2xl shadow-md overflow-hidden">
+              <img src={shoe.image} alt={shoe.name} className="w-full h-48 object-cover" />
+              <CardContent className="p-4">
+                <h2 className="text-xl font-semibold">{shoe.name}</h2>
+                <p className="text-gray-500">{shoe.category}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
